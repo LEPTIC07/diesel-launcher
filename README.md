@@ -60,7 +60,7 @@ pacman -S mingw-w64-x86_64-gcc
 ./build.sh
 ```
 
-The result is `build/DieselLauncher.exe`. Pushing a tag `v*` builds it on GitHub Actions and attaches the zip to the release.
+The result is `build/DieselLauncher.exe`. GitHub Actions builds every push to `main`; a release is published from Actions → Build → *Run workflow*.
 
 ## Privacy
 

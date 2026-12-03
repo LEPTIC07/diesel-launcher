@@ -1,10 +1,19 @@
 name: Build
 
+# Every push to main builds the launcher (download it from the run's "Artifacts").
+# To publish a release: Actions > Build > "Run workflow" with "Publish a release" ticked.
+# The version comes from APP_VERSION in src/DieselLauncher.cpp; release notes from docs/release-notes/v<version>.md.
+
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a release
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -16,25 +25,31 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install MinGW-w64
         run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
-      - name: Use the POSIX threads variant
-        run: sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix || true
+      - name: Version
+        id: ver
+        run: |
+          v=$(grep -oP '#define APP_VERSION L"\K[^"]+' src/DieselLauncher.cpp)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
       - name: Build
         run: ./build.sh
       - name: Package
         run: |
           mkdir -p dist/DieselLauncher/plugins
-          cp build/DieselLauncher.exe README.md LICENSE dist/DieselLauncher/
+          cp build/DieselLauncher.exe README.md LICENSE CHANGELOG.md dist/DieselLauncher/
           cp docs/plugins.md dist/DieselLauncher/plugins/README.md
-          cd dist && zip -r "DieselLauncher-${GITHUB_REF_NAME//\//-}-win64.zip" DieselLauncher
+          cd dist && zip -r "DieselLauncher-${{ steps.ver.outputs.tag }}-win64.zip" DieselLauncher
       - uses: actions/upload-artifact@v4
         with:
-          name: DieselLauncher-win64
+          name: DieselLauncher-${{ steps.ver.outputs.tag }}-win64
           path: dist/*.zip
-      - name: Attach to the release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish the release
+        if: github.event_name == 'workflow_dispatch' && inputs.release
         uses: softprops/action-gh-release@v2
         with:
-          name: Diesel Launcher ${{ github.ref_name }}${{ startsWith(github.ref_name, 'v0.') && ' (beta)' || '' }}
-          body_path: docs/release-notes/${{ github.ref_name }}.md
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Diesel Launcher ${{ steps.ver.outputs.tag }}${{ startsWith(steps.ver.outputs.version, '0.') && ' (beta)' || '' }}
+          body_path: docs/release-notes/${{ steps.ver.outputs.tag }}.md
           files: dist/*.zip
-          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
+          prerelease: ${{ startsWith(steps.ver.outputs.version, '0.') }}
