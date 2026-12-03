@@ -1,0 +1,18 @@
+build/
+*.exe
+*.o
+*.map
+*.dmp
+# user data the launcher writes next to itself
+library.ini
+custom.ini
+*.ini.bak*
+log.txt
+crash.txt
+cache/
+covers/
+themes/
+sounds/
+plugins/*
+!plugins/README.txt
+_old/

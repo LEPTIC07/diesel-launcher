@@ -1,0 +1,6 @@
+1 ICON "app.ico"
+1 24 "app.manifest"
+2 RCDATA "emblem.png"
+3 RCDATA "l_frame.png"
+4 RCDATA "l_blades.png"
+5 RCDATA "l_hub.png"
