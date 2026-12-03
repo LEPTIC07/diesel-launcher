@@ -44,7 +44,9 @@ Requirements: Windows 10 or 11, 64-bit.
 
 ## Building
 
-Everything is one C++17 file using Win32 and GDI+; no external libraries.
+C++17 with Win32 and GDI+; no external libraries.
+
+The source is split into 20 parts in `src/parts/` (core, Steam, game page, launch & plugins, Customize window, settings, controller input, Big Picture, main window…). It is a *unity build*: `src/DieselLauncher.cpp` includes the parts in order and is compiled as one file, so the parts share their functions and are not compiled on their own. A part may use anything from the parts before it.
 
 **On Linux** (MinGW-w64 cross compiler):
 
